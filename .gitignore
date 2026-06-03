@@ -1,0 +1,11 @@
+# Ignore everything at the root level
+/*
+
+# Allow the .gitignore file itself
+!.gitignore
+
+# Allow your specific files
+!/octane_customised/
+!megascans_livelink_custom.py
+!megascans_livelink_fixed.py
+!README.md

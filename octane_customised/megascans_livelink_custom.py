@@ -1398,19 +1398,19 @@ class OctaneSetup():
                         self.mat[c4d.OCT_MATERIAL_SPECULAR_LINK] = specNode
                 
                 if "metalness" in self.available_textures:
-                    metalnessNode = self.CreateImageTextureNode("metalness", "Metalness", 1, 1, False)
+                    metalnessNode = self.CreateImageTextureNode("metalness", "Metalness", 1, 1, False, colorSpace=0)
                     if metalnessNode:
                         ccMetalnessNode = self.CreateGradientNode(metalnessNode)
                         self.mat[c4d.OCT_MAT_SPECULAR_MAP_LINK] = ccMetalnessNode
 
                 if "gloss" in self.available_textures:
-                    glossNode = self.CreateImageTextureNode("gloss", "Gloss", 1, 1, True)
+                    glossNode = self.CreateImageTextureNode("gloss", "Gloss", 1, 1, True, colorSpace=0)
                     if glossNode:
                         ccGlossNode = self.CreateGradientNode(glossNode)
                         self.mat[c4d.OCT_MATERIAL_ROUGHNESS_LINK] = ccGlossNode
 
                 elif "roughness" in self.available_textures:
-                    roughnessNode = self.CreateImageTextureNode("roughness", "Roughness")
+                    roughnessNode = self.CreateImageTextureNode("roughness", "Roughness", colorSpace=0)
                     if roughnessNode:
                         ccRoughnessNode = self.CreateGradientNode(roughnessNode)
                         self.mat[c4d.OCT_MATERIAL_ROUGHNESS_LINK] = ccRoughnessNode
@@ -1421,19 +1421,19 @@ class OctaneSetup():
                         self.mat[c4d.OCT_MATERIAL_SPECULAR_LINK] = specNode
 
                 if "metalness" in self.available_textures:
-                    metalnessNode = self.CreateImageTextureNode("metalness", "Metalness", 1, 1, False)
+                    metalnessNode = self.CreateImageTextureNode("metalness", "Metalness", 1, 1, False, colorSpace=0)
                     if metalnessNode:
                         ccMetalnessNode = self.CreateGradientNode(metalnessNode)
                         self.mat[c4d.OCT_MAT_SPECULAR_MAP_LINK] = ccMetalnessNode
 
                 if "roughness" in self.available_textures:
-                    roughnessNode = self.CreateImageTextureNode("roughness", "Roughness")
+                    roughnessNode = self.CreateImageTextureNode("roughness", "Roughness", colorSpace=0)
                     if roughnessNode:
                         ccRoughnessNode = self.CreateGradientNode(roughnessNode)
                         self.mat[c4d.OCT_MATERIAL_ROUGHNESS_LINK] = ccRoughnessNode
 
                 elif "gloss" in self.available_textures:
-                    glossNode = self.CreateImageTextureNode("gloss", "Gloss", 1, 1, True)
+                    glossNode = self.CreateImageTextureNode("gloss", "Gloss", 1, 1, True, colorSpace=0)
                     if glossNode:
                         ccGlossNode = self.CreateGradientNode(glossNode)
                         self.mat[c4d.OCT_MATERIAL_ROUGHNESS_LINK] = ccGlossNode
@@ -1442,18 +1442,18 @@ class OctaneSetup():
             #     self.CreateImageTextureNode("bump", "Bump", 1, 1, False, c4d.OCT_MATERIAL_BUMP_LINK)
 
             if "normal" in self.available_textures:  
-                self.CreateImageTextureNode("normal", "Normal", 0, 1, False, c4d.OCT_MATERIAL_NORMAL_LINK)
+                self.CreateImageTextureNode("normal", "Normal", 0, 1, False, c4d.OCT_MATERIAL_NORMAL_LINK, colorSpace=0)
             
             if "displacement" in self.available_textures:
                 # displacementNode = self.CreateDisplacementNode(c4d.OCT_MATERIAL_DISPLACEMENT_LINK)
                 # if displacementNode:
                 #     displacementSlotName = c4d.DISPLACEMENT_TEXTURE
                 #     displacementNode[displacementSlotName] = self.CreateImageTextureNode("displacement", "Displacement")
-                self.CreateImageTextureNode("displacement", "Bump/Displacement", 1, 1, False, c4d.OCT_MATERIAL_BUMP_LINK)
+                self.CreateImageTextureNode("displacement", "Bump/Displacement", 1, 1, False, c4d.OCT_MATERIAL_BUMP_LINK, colorSpace=0)
 
 
             if "opacity" in self.available_textures:  
-                self.CreateImageTextureNode("opacity", "Opacity", 1, 1, False, c4d.OCT_MATERIAL_OPACITY_LINK)
+                self.CreateImageTextureNode("opacity", "Opacity", 1, 1, False, c4d.OCT_MATERIAL_OPACITY_LINK, colorSpace=0)
 
             if "translucency" in self.available_textures:  
                 self.CreateImageTextureNode("translucency", "Translucency", 0, 2.2, False, c4d.OCT_MATERIAL_TRANSMISSION_LINK)
@@ -1468,15 +1468,17 @@ class OctaneSetup():
             show_error_message(error_msg)
             print('Quixel Bridge Plugin::Error Line : {}'.format(sys.exc_info()[-1].tb_lineno), type(e).__name__, e)
 
-    def CreateImageTextureNode(self, textureType, nodeName, textureMode = 1, gamma = 1, invert = False, parentNode = None):
+    def CreateImageTextureNode(self, textureType, nodeName, textureMode = 1, gamma = 1, invert = False, parentNode = None, colorSpace = 1):
         try:
             texturePath = self.GetTexturePath(textureType)
             if texturePath and os.path.exists(texturePath):
                 imageTextureNode = c4d.BaseList2D(1029508)
                 imageTextureNode[c4d.IMAGETEXTURE_FILE] = texturePath
+                imageTextureNode[1118] = colorSpace # 0 = non-color; 1 = sRGB
                 imageTextureNode[c4d.IMAGETEXTURE_INVERT] = invert
                 imageTextureNode[c4d.IMAGETEXTURE_GAMMA] = gamma
                 imageTextureNode[c4d.IMAGETEXTURE_MODE] = textureMode # 1 = Float and 0 is Normal (Color)
+
                 imageTextureNode.SetName(nodeName)
                 
                 if self.connectToTransformNode:
